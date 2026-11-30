@@ -275,25 +275,60 @@ h1 {
 .key.down { background: var(--blue); color: #fff; }
 .hint { flex: 1 1 280px; margin: 0; font-size: 15px; color: var(--ink2); max-width: 30em; }
 
-/* Text sections */
-section { padding: 84px 0 0; }
-h2 { margin: 0 0 28px; font-size: clamp(26px, 3.4vw, 36px); line-height: 1.1; letter-spacing: -0.025em; font-weight: 700; }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px 44px; }
-.facts h3 { margin: 0 0 6px; font-size: 17px; font-weight: 600; }
-.facts p { margin: 0; color: var(--ink2); }
+/* Sections */
+.sec { padding: 128px 0 0; }
+h2 { margin: 0 0 64px; font: 700 clamp(32px, 4.6vw, 52px)/1.04 -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif; letter-spacing: -0.032em; }
+.sec-head { margin-bottom: 64px; }
+.sec-head h2 { margin: 0; }
+.sec-head p { margin: 14px 0 0; font-size: 20px; color: var(--ink2); }
 
-ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; max-width: 700px; }
-ol.steps > li { counter-increment: step; position: relative; padding: 0 0 30px 46px; }
-ol.steps > li::before {
-  content: counter(step); position: absolute; left: 0; top: -2px;
-  width: 30px; height: 30px; border-radius: 50%;
-  background: var(--slate); color: var(--ink); font-weight: 600; font-size: 15px; line-height: 30px; text-align: center;
-}
-ol.steps h3 { margin: 0 0 6px; font-size: 17px; font-weight: 600; }
-ol.steps p { margin: 0 0 10px; color: var(--ink2); }
-.substeps { margin: 0 0 10px; padding-left: 20px; color: var(--ink2); }
-.substeps li { margin: 0 0 6px; }
-.substeps strong { color: var(--ink); font-weight: 600; }
+.traits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 48px; margin-bottom: 104px; }
+.traits h3 { margin: 0 0 8px; font-size: 21px; font-weight: 600; letter-spacing: -0.015em; }
+.traits p { margin: 0; color: var(--ink2); }
+.traits .combo { margin: 0 0 16px; font-size: 16px; }
+.traits div:not(:has(.combo)) { padding-top: 54px; }
+/* Feature rows: a large picture with the text beside it, swapping sides. */
+.row { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: center; margin-bottom: 104px; }
+.row.flip { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.row.flip .shot { order: 2; }
+.row h3 { margin: 0 0 12px; font: 600 30px/1.12 -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif; letter-spacing: -0.022em; }
+.row p { margin: 0; font-size: 18px; line-height: 1.55; color: var(--ink2); max-width: 25em; }
+.row .combo { margin: 0 0 18px; color: var(--ink2); font-size: 17px; }
+.combo .kbd { font-size: 19px; padding: 3px 11px; border-radius: 9px; line-height: 1.4; }
+.private { display: flex; align-items: center; gap: 14px; margin: -24px 0 0; padding-top: 28px; border-top: 1px solid var(--line); color: var(--ink2); font-size: 17px; }
+.private svg { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+
+/* Screenshots. Until a picture exists, the frame names it and the file to add. */
+.shot { position: relative; margin: 0; overflow: hidden; border-radius: 14px; background: var(--chrome); box-shadow: 0 0 0 1px var(--line), 0 28px 56px -32px rgba(0, 0, 0, 0.45); }
+.shot { aspect-ratio: 4 / 3; }
+.shot.wide { aspect-ratio: 16 / 10; }
+.shot.loaded { aspect-ratio: auto; }
+.shot img { display: block; width: 100%; height: auto; }
+.shot .ph { display: none; }
+.shot.missing { background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 22px 22px, var(--chrome); }
+.shot.missing img { display: none; }
+.shot.missing .ph { position: absolute; inset: 0; display: grid; place-content: center; gap: 6px; padding: 20px; text-align: center; font-size: 15px; color: var(--ink2); }
+.shot.missing .ph b { color: var(--ink); font-weight: 600; }
+.shot.missing .ph span { font: 12.5px ui-monospace, "SF Mono", Menlo, monospace; }
+
+/* Install walkthrough: a numbered rail joins the steps; each step's picture sits beside it. */
+.phase { margin: 0 0 28px; font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
+.walk + .phase { margin-top: 40px; }
+.walk { margin: 0; padding: 0; list-style: none; }
+.walk li { position: relative; display: grid; grid-template-columns: 44px minmax(0, 5fr) minmax(0, 6fr); gap: 0 32px; align-items: start; padding-bottom: 56px; }
+.walk li.noshot .step-text { grid-column: 2 / -1; max-width: 34em; }
+.walk li::before { content: ""; position: absolute; left: 21px; top: 44px; bottom: 6px; width: 2px; border-radius: 1px; background: var(--line); }
+.walk li:last-child { padding-bottom: 8px; }
+.walk li:last-child::before { display: none; }
+.num { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--bg); font-weight: 600; font-size: 17px; }
+.step-text { padding-top: 8px; }
+.step-text h4 { margin: 0 0 8px; font-size: 20px; font-weight: 600; letter-spacing: -0.012em; }
+.step-text p { margin: 0 0 12px; color: var(--ink2); }
+.step-text strong { color: var(--ink); font-weight: 600; }
+.step-text .btn { margin-top: 4px; }
+.heads-up { padding: 12px 14px; border-radius: 10px; background: var(--code); font-size: 15.5px; }
+.walk .shot { margin-top: 4px; }
+
 .cmd {
   display: flex; align-items: flex-start; gap: 12px; margin: 10px 0;
   padding: 13px 14px 13px 16px; border-radius: 12px; background: var(--code);
@@ -304,18 +339,23 @@ ol.steps p { margin: 0 0 10px; color: var(--ink2); }
   background: var(--key); color: var(--ink); box-shadow: 0 0 0 1px var(--line);
   font: inherit; font-size: 13px; cursor: pointer;
 }
-.note { max-width: 700px; padding: 18px 20px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink2); font-size: 16px; }
-.note strong { color: var(--ink); }
-.note p { margin: 0 0 10px; }
-.note p:last-child { margin: 0; }
-
-.alt { max-width: 700px; margin-top: 22px; color: var(--ink2); font-size: 16px; }
+.alt { max-width: 640px; margin: 24px 0 0 76px; color: var(--ink2); font-size: 16px; }
 .alt summary { cursor: pointer; color: var(--ink); font-weight: 600; }
 .alt p { margin: 12px 0 0; }
 
 footer { margin-top: 96px; padding: 26px 0 44px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; font-size: 15px; color: var(--ink2); }
 
 @media (max-width: 720px) {
+  .traits { grid-template-columns: 1fr; gap: 36px; margin-bottom: 72px; }
+  .traits div:not(:has(.combo)) { padding-top: 0; }
+  .row, .row.flip { grid-template-columns: 1fr; gap: 24px; margin-bottom: 72px; }
+  .row.flip .shot { order: 0; }
+  .walk li { grid-template-columns: 36px minmax(0, 1fr); gap: 0 16px; }
+  .walk li .shot { grid-column: 2; margin-top: 8px; }
+  .walk li::before { left: 17px; top: 36px; }
+  .num { width: 36px; height: 36px; font-size: 15px; }
+  .step-text { padding-top: 4px; }
+  .alt { margin-left: 0; }
   .hero { padding-top: 28px; }
   .tab span:last-child { display: none; }
   .tab { padding: 0; }
@@ -327,7 +367,8 @@ footer { margin-top: 96px; padding: 26px 0 44px; border-top: 1px solid var(--lin
   .addr { flex: 1 1 auto; margin: 0 0 0 6px; }
   .hint { flex-basis: 100%; text-align: center; }
   .top nav a.opt { display: none; }
-  section { padding-top: 64px; }
+  .sec { padding-top: 88px; }
+  h2, .sec-head { margin-bottom: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .key { transition: none; } }
 </style>
@@ -398,51 +439,73 @@ footer { margin-top: 96px; padding: 26px 0 44px; border-top: 1px solid var(--lin
       </div>
     </div>
 
-    <section>
+    <section class="sec">
       <h2>What it does</h2>
-      <div class="facts">
-        <div><h3>One press goes back</h3><p>⌃ Tab takes you to the tab you used before this one. Press it again to return. Good for going between two pages.</p></div>
-        <div><h3>Hold to pick</h3><p>Keep ⌃ down and tap Tab to move through your recent tabs, with a preview of each. ⌃ ⇧ Tab moves the other way. Let go to switch, or press Esc to stay.</p></div>
-        <div><h3>Works anywhere in Safari</h3><p>The shortcuts work in the address bar and on the Start Page too. Other apps keep ⌃ Tab for themselves.</p></div>
-        <div><h3>Your own shortcuts</h3><p>Change both shortcuts in the Tab Switcher app, and choose how many tabs the switcher shows, from 4 to 12.</p></div>
-        <div><h3>Nothing leaves your Mac</h3><p>No network requests and no analytics. Tab order and previews stay in Safari on this Mac. Private windows are never captured.</p></div>
+      <div class="traits">
+        <div><p class="combo"><span class="kbd">⌃</span> <span class="kbd">⇥</span></p><h3>One press goes back</h3><p>Jump to the tab you were just on. Press again to return.</p></div>
+        <div><p class="combo">Hold <span class="kbd">⌃</span>, tap <span class="kbd">⇥</span></p><h3>Hold to pick</h3><p>Walk through your recent tabs with a preview of each. Let go to switch, or press Esc to stay.</p></div>
+        <div><h3>Works anywhere in Safari</h3><p>In the address bar, on the Start Page, in every window. Other apps keep ⌃ Tab for themselves.</p></div>
       </div>
+      <div class="row">
+        <figure class="shot wide"><img src="/media/shots/popover.png" alt="Tab Switcher's settings open under its button in Safari's toolbar" loading="lazy" onload="this.parentNode.classList.add('loaded')" onerror="this.parentNode.classList.add('missing')"><figcaption class="ph"><b>Settings under the toolbar button</b><span>media/shots/popover.png</span></figcaption></figure>
+        <div class="row-text"><h3>Settings in the toolbar</h3><p>Click Tab Switcher in Safari's toolbar to change the shortcuts, or how many tabs the switcher shows.</p></div>
+      </div>
+      <p class="private"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/></svg>Nothing leaves your Mac. No network requests, no analytics, and private windows are never captured.</p>
     </section>
 
-    <section id="install">
-      <h2>Install</h2>
-      <ol class="steps">
-        <li>
-          <h3>Download the app</h3>
-          <a class="btn" href="https://github.com/victor-codes/tab-switcher/releases/latest/download/TabSwitcher.dmg"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8.2M4.6 7 8 10.4 11.4 7M3 13.5h10"/></svg>Download for Mac</a>
-          <p>Tab Switcher isn't checked by Apple yet, so macOS blocks it twice. That's expected, and you only do this once:</p>
-          <ul class="substeps">
-            <li>Open the downloaded file. When macOS says it can't be opened, click Done. Then open System Settings › Privacy &amp; Security, scroll to the bottom and click <strong>Open Anyway</strong>.</li>
-            <li>Open the file again and drag Tab Switcher onto the Applications folder.</li>
-            <li>Open Tab Switcher from Applications. macOS blocks it again, so click <strong>Open Anyway</strong> in Privacy &amp; Security once more, then open it again.</li>
-          </ul>
+    <section class="sec" id="install">
+      <div class="sec-head">
+        <h2>Install</h2>
+        <p>About five minutes, and you only do it once.</p>
+      </div>
+      <h3 class="phase">Get the app</h3>
+      <ol class="walk" role="list">
+        <li class="noshot">
+          <span class="num" aria-hidden="true">1</span>
+          <div class="step-text"><h4>Download Tab Switcher</h4><p>The file goes to your Downloads folder.</p><a class="btn" href="https://github.com/victor-codes/tab-switcher/releases/latest/download/TabSwitcher.dmg"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8.2M4.6 7 8 10.4 11.4 7M3 13.5h10"/></svg>Download for Mac</a></div>
+          
         </li>
         <li>
-          <h3>Turn it on in Safari</h3>
-          <p>If Safari was open, quit it with ⌘Q and open it again. Then go to Safari › Settings:</p>
-          <ul class="substeps">
-            <li>Under Advanced, turn on <strong>Show features for web developers</strong>. In the new Developer tab, turn on <strong>Allow unsigned extensions</strong>.</li>
-            <li>Under Extensions, tick <strong>Tab Switcher</strong>.</li>
-            <li>Click <strong>Edit Websites…</strong> and set Other Websites to <strong>Allow</strong>, so the switcher can appear on every page.</li>
-          </ul>
+          <span class="num" aria-hidden="true">2</span>
+          <div class="step-text"><h4>Open the file, then click Done</h4><p>macOS says it can’t check the app. That’s because Apple hasn’t reviewed Tab Switcher yet. Click <strong>Done</strong>, not Move to Trash.</p></div>
+          <figure class="shot"><img src="/media/shots/blocked.png" alt="The macOS message saying Tab Switcher can't be opened, with a Done button" loading="lazy" onload="this.parentNode.classList.add('loaded')" onerror="this.parentNode.classList.add('missing')"><figcaption class="ph"><b>macOS’s “can’t be opened” message</b><span>media/shots/blocked.png</span></figcaption></figure>
         </li>
         <li>
-          <h3>Press ⌃ Tab in Safari</h3>
-          <p>You can close the Tab Switcher window. The app keeps running without a Dock or menu bar icon, and opens at login, so the shortcuts keep working.</p>
+          <span class="num" aria-hidden="true">3</span>
+          <div class="step-text"><h4>Click Open Anyway</h4><p>Open System Settings › Privacy &amp; Security. Scroll to the bottom and click <strong>Open Anyway</strong>. Enter your Mac password if asked.</p></div>
+          <figure class="shot"><img src="/media/shots/open-anyway.png" alt="System Settings, Privacy and Security, with the Open Anyway button" loading="lazy" onload="this.parentNode.classList.add('loaded')" onerror="this.parentNode.classList.add('missing')"><figcaption class="ph"><b>Privacy &amp; Security › Open Anyway</b><span>media/shots/open-anyway.png</span></figcaption></figure>
+        </li>
+        <li class="noshot">
+          <span class="num" aria-hidden="true">4</span>
+          <div class="step-text"><h4>Drag it into Applications</h4><p>Open the downloaded file again. In the window that appears, drag Tab Switcher onto the Applications folder.</p></div>
+        </li>
+        <li class="noshot">
+          <span class="num" aria-hidden="true">5</span>
+          <div class="step-text"><h4>Open Tab Switcher</h4><p>Open it from your Applications folder. macOS asks one more time: click <strong>Open Anyway</strong> again, the same way as step 3.</p></div>
+          
         </li>
       </ol>
-      <div class="note">
-        <p><strong>Safari turns off Allow unsigned extensions every time it quits.</strong> If ⌃ Tab stops working after you restart Safari or your Mac, turn it on again in Safari › Settings › Developer.</p>
-        <p>After installing an update, quit Safari with ⌘Q and open it again.</p>
-      </div>
+      <h3 class="phase">Turn it on in Safari</h3>
+      <ol class="walk" role="list">
+        <li>
+          <span class="num" aria-hidden="true">6</span>
+          <div class="step-text"><h4>Allow unsigned extensions</h4><p>If Safari is open, quit it with ⌘Q and open it again. In Safari › Settings › Advanced, turn on <strong>Show features for web developers</strong>. Then in the new Developer tab, turn on <strong>Allow unsigned extensions</strong>.</p><p class="heads-up">Safari turns this off every time it quits. If ⌃ Tab stops working after you restart Safari or your Mac, turn it on again here.</p></div>
+          <figure class="shot"><img src="/media/shots/safari-developer.png" alt="Safari Settings, Developer tab, with Allow unsigned extensions turned on" loading="lazy" onload="this.parentNode.classList.add('loaded')" onerror="this.parentNode.classList.add('missing')"><figcaption class="ph"><b>Developer › Allow unsigned extensions</b><span>media/shots/safari-developer.png</span></figcaption></figure>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">7</span>
+          <div class="step-text"><h4>Turn on Tab Switcher</h4><p>In the Extensions tab, tick <strong>Tab Switcher</strong>. Then click <strong>Edit Websites…</strong> and set Other Websites to <strong>Allow</strong>, so the switcher works on every page.</p></div>
+          <figure class="shot"><img src="/media/shots/safari-extensions.png" alt="Safari Settings, Extensions, with Tab Switcher ticked" loading="lazy" onload="this.parentNode.classList.add('loaded')" onerror="this.parentNode.classList.add('missing')"><figcaption class="ph"><b>Extensions › Tab Switcher ticked</b><span>media/shots/safari-extensions.png</span></figcaption></figure>
+        </li>
+        <li class="noshot">
+          <span class="num" aria-hidden="true">8</span>
+          <div class="step-text"><h4>Press ⌃ Tab</h4><p>That’s it. Tab Switcher runs quietly in the background and opens when you log in, so there’s no Dock icon to look for.</p></div>
+          
+        </li>
+      </ol>
       <details class="alt">
         <summary>Prefer Terminal? Install with Homebrew instead</summary>
-        <p>Paste this into Terminal, then carry on from step 2. If macOS blocks the app the first time you open it, click <strong>Open Anyway</strong> in Privacy &amp; Security.</p>
+        <p>Paste this into Terminal, then carry on from step 5.</p>
         <div class="cmd"><pre id="brew">brew tap victor-codes/tap
 brew trust victor-codes/tap
 brew install --cask tab-switcher</pre><button class="copy" type="button" data-copy="brew">Copy</button></div>
