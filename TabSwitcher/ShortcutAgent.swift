@@ -27,6 +27,7 @@ import AppKit
 import Carbon.HIToolbox
 import os
 import SafariServices
+import UserNotifications
 
 private let log = Logger(subsystem: "xyz.ayovictor.tabswitcher", category: "hotkeys")
 
@@ -43,6 +44,11 @@ final class ShortcutAgent: NSObject {
     /// window, for one), as the extension reports. The shortcuts are let go then, so they
     /// do nothing and Safari gets the keys. True until the extension says otherwise.
     private var browserWindowFocused = true
+    #if DEBUG
+    private var debugSawSnapshot = false
+    #endif
+    /// Checks that the extension still answers: see ExtensionWatch.
+    private let extensionWatch = ExtensionWatch()
     private lazy var releaseWatch = ReleaseWatch(
         onRelease: { [weak self] in self?.run(.release) },
         onTimeout: { [weak self] in self?.run(.timeout) })
@@ -58,6 +64,8 @@ final class ShortcutAgent: NSObject {
         }
         panel.onClick = { [weak self] index in self?.run(.click(index)) }
         panel.onHover = { [weak self] index in self?.run(.hover(index)) }
+        extensionWatch.onStale = { [weak self] in self?.extensionWentQuiet() }
+        extensionWatch.onStuck = { RestartSafariNotice.post() }
         let center = NSWorkspace.shared.notificationCenter
         center.addObserver(self, selector: #selector(appActivated(_:)),
                            name: NSWorkspace.didActivateApplicationNotification, object: nil)
@@ -83,9 +91,21 @@ final class ShortcutAgent: NSObject {
     func receive(_ snapshot: PanelSnapshot) {
         // With the panel off nothing is kept (rule 6); the extension stops pushing soon after.
         guard loadSettings().panel else { return }
+        #if DEBUG
+        // Launch argument `-dropSnapshots 1|2` plays an extension whose messages stop arriving,
+        // to exercise ExtensionWatch: the first snapshot is kept, later ones are dropped while
+        // one is held (1: it recovers once the store is cleared) or for good (2: stuck).
+        switch UserDefaults.standard.integer(forKey: "dropSnapshots") {
+        case 1 where snapshots.current != nil: return
+        case 2 where debugSawSnapshot: return
+        default: break
+        }
+        debugSawSnapshot = true
+        #endif
         let kept = snapshots.receive(snapshot)
         log.info("snapshot items=\(snapshot.items.count, privacy: .public) seq=\(snapshot.seq, privacy: .public) focused=\(snapshot.focused, privacy: .public) kept=\(kept, privacy: .public)")
         guard kept else { return }
+        extensionWatch.received(snapshot)
         panel.prime(snapshot.items)
     }
 
@@ -107,6 +127,7 @@ final class ShortcutAgent: NSObject {
         let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
         if let id = app?.bundleIdentifier, safariBundleIDs.contains(id) {
             browserWindowFocused = true
+            extensionWatch.reset()
             forgetSnapshots()
         }
     }
@@ -172,12 +193,23 @@ final class ShortcutAgent: NSObject {
                 hotKeys.unregisterEscape()
             case .activate(let windowId, let tabId):
                 send("activate", ["windowId": windowId, "tabId": tabId])
+                extensionWatch.activated(windowId: windowId, tabId: tabId)
             case .forwardFlip(let dir):
                 send("flip", ["dir": dir])
             case .forwardRelease:
                 send("release", [:])
             }
         }
+    }
+
+    /// No snapshot followed a switch: the extension's messages stopped reaching this app (seen
+    /// when the app was replaced while Safari kept running). Its tab lists can no longer be
+    /// trusted, so forget them: presses go to the in-page switcher, which reads the order
+    /// straight from the extension, until fresh snapshots arrive. Then ask it to reload.
+    private func extensionWentQuiet() {
+        log.error("no snapshot after a switch: forgetting snapshots, asking the extension to reload")
+        forgetSnapshots()
+        send("reload", [:])
     }
 
     /// Ask the extension to push every window's snapshot again (it does so even if unchanged).
@@ -205,6 +237,88 @@ final class ShortcutAgent: NSObject {
         log.notice("panel fixture loaded: \(count, privacy: .public) items")
     }
     #endif
+}
+
+// MARK: - Extension health
+
+/// After each switch made from the panel, the extension pushes a snapshot led by the tab it
+/// activated. If none arrives within `confirmWithin`, its messages are no longer reaching this
+/// app and the panel would show a stale order: `onStale` runs once. If no snapshot at all
+/// arrives in the `recoverWithin` after that, `onStuck` runs once. Any snapshot ends it.
+final class ExtensionWatch {
+    var onStale: () -> Void = {}
+    var onStuck: () -> Void = {}
+    static let confirmWithin: TimeInterval = 2
+    static let recoverWithin: TimeInterval = 10
+
+    private var expected: (windowId: Int, tabId: Int)?
+    private var confirmTimer: Timer?
+    private var recoverTimer: Timer?
+    /// Between onStale and the next snapshot: no second reload is asked for meanwhile.
+    private var recovering = false
+
+    func activated(windowId: Int, tabId: Int) {
+        guard !recovering else { return }
+        expected = (windowId, tabId)
+        confirmTimer?.invalidate()
+        confirmTimer = Self.after(Self.confirmWithin) { [weak self] in self?.confirmTimedOut() }
+    }
+
+    /// A snapshot the store kept.
+    func received(_ snapshot: PanelSnapshot) {
+        if recovering {
+            log.notice("extension is sending snapshots again")
+            reset()
+            return
+        }
+        guard let e = expected, snapshot.windowId == e.windowId, snapshot.items.first?.tabId == e.tabId else { return }
+        expected = nil
+        confirmTimer?.invalidate()
+        confirmTimer = nil
+    }
+
+    /// Safari quit: start over.
+    func reset() {
+        expected = nil
+        recovering = false
+        confirmTimer?.invalidate()
+        recoverTimer?.invalidate()
+        confirmTimer = nil
+        recoverTimer = nil
+    }
+
+    private func confirmTimedOut() {
+        confirmTimer = nil
+        expected = nil
+        recovering = true
+        onStale()
+        recoverTimer = Self.after(Self.recoverWithin) { [weak self] in
+            self?.recoverTimer = nil
+            self?.onStuck()
+        }
+    }
+
+    private static func after(_ seconds: TimeInterval, _ body: @escaping () -> Void) -> Timer {
+        let t = Timer(timeInterval: seconds, repeats: false) { _ in MainActor.assumeIsolated { body() } }
+        RunLoop.main.add(t, forMode: .common)
+        return t
+    }
+}
+
+/// The last resort: a reload did not bring the extension back, and only restarting Safari
+/// will. One notification per Safari run (ExtensionWatch.onStuck fires once until a reset).
+enum RestartSafariNotice {
+    static func post() {
+        log.error("extension still silent after a reload: asking the user to restart Safari")
+        let center = UNUserNotificationCenter.current()
+        center.requestAuthorization(options: [.alert]) { granted, _ in
+            guard granted else { return }
+            let content = UNMutableNotificationContent()
+            content.title = "Restart Safari to finish updating Tab Switcher"
+            content.body = "Safari is still running an older copy of the extension. Quit Safari (⌘Q) and open it again; until then ⌃Tab uses the in-page switcher."
+            center.add(UNNotificationRequest(identifier: "restart-safari", content: content, trigger: nil))
+        }
+    }
 }
 
 // MARK: - Snapshots from the extension

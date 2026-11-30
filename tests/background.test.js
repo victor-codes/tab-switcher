@@ -70,6 +70,9 @@ function fakeBrowser({ tabs, content = {}, sessionData = {}, localData = {}, app
       onInstalled: event(),
       onMessage: event(),
       ...(app ? { sendNativeMessage: async (_id, msg) => (msg?.type === "log" ? ((app.logs ??= []).push(msg), { ok: true }) : msg?.type === "snapshot:push" ? ((app.pushes ??= []).push(msg.snapshot), { delivered: app.deliver !== false }) : msg?.type === "focus:push" ? ((app.focus ??= []).push({ w: msg.windowId, bounds: msg.bounds }), { delivered: true }) : (app.calls.push(msg), app.reply())) } : {}),
+      reload() {
+        b._reloads = (b._reloads ?? 0) + 1;
+      },
       connectNative(id) {
         b._ports.push(id);
         return b._helper;
@@ -849,4 +852,29 @@ test("activate: a known tab is activated and promoted in the MRU", async () => {
   await settle();
   assert.equal(b.activeId(), 3);
   assert.equal(b.mru()[0], 3);
+});
+
+test("activate: the already-active tab still pushes a snapshot led by it", async () => {
+  const app = panelApp();
+  const b = fakeBrowser({ tabs: threeTabs(), app });
+  const { settle } = await boot(b);
+  await settle();
+  await sleep(300); // past the push throttle
+  const before = app.pushes.length;
+  b._helper.onMessage.fire({ name: "activate", userInfo: { windowId: 1, tabId: 1 } });
+  await settle();
+  await sleep(50);
+  await settle();
+  assert.equal(b.activeId(), 1);
+  assert.ok(app.pushes.length > before);
+  assert.equal(app.pushes.at(-1).items[0].tabId, 1);
+});
+
+test("reload: the app's request reloads the extension", async () => {
+  const b = fakeBrowser({ tabs: threeTabs() });
+  const { settle } = await boot(b);
+  await settle();
+  b._helper.onMessage.fire({ name: "reload" });
+  await sleep(80);
+  assert.equal(b._reloads, 1);
 });

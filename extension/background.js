@@ -433,6 +433,7 @@ function onPageShortcut(senderTab, dir) {
 // app: SFSafariApplication.dispatchMessage arrives on a port opened with connectNative.
 //   { name: "flip", userInfo: { dir: 1 | -1 } }   a shortcut was pressed
 //   { name: "release" }                           the held modifier was let go
+//   { name: "reload" }                            the app stopped hearing from this background
 
 function onAppMessage(msg) {
   if (!msg || typeof msg !== "object") return;
@@ -441,6 +442,7 @@ function onAppMessage(msg) {
   if (name === "flip") onPageShortcut(null, Number(info.dir) === -1 ? -1 : 1);
   else if (name === "release") job((state) => reduce(state, { type: "release" }));
   else if (name === "activate") onActivate(info.windowId, info.tabId);
+  else if (name === "reload") onReloadRequest();
   else if (name === "snapshot:request") {
     // The app has no snapshot (it just started, or Safari came back without one): push
     // every window again, even if unchanged since the last push.
@@ -464,7 +466,29 @@ function onActivate(windowId, tabId) {
       return;
     }
     state.mru = mru.activated(state.mru, windowId, tabId);
+    // The app waits for a snapshot led by this tab to know this background still hears it.
+    // Safari sends no onActivated when the tab was already active, so push here too, and
+    // even if unchanged: the app may hold an older one than this copy last sent.
+    lastPushed.delete(windowId);
+    queuePush(windowId);
   });
+}
+
+/**
+ * The app activated a tab and no snapshot followed: this copy's messages to it stopped
+ * (seen after the app was replaced while Safari kept running). Reloading the extension
+ * opens fresh channels; open pages get their switcher back through healOpenTabs.
+ */
+function onReloadRequest() {
+  diag("reload requested");
+  if (typeof api.runtime.reload !== "function") return;
+  setTimeout(() => {
+    try {
+      api.runtime.reload();
+    } catch (e) {
+      console.warn("[Tab Switcher] reload failed", e);
+    }
+  }, 50);
 }
 
 let appPort = null;
