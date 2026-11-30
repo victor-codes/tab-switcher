@@ -11,7 +11,9 @@ Requires macOS 14 or later and Safari 17 or later.
 
 ## Install
 
-With [Homebrew](https://brew.sh):
+### With Homebrew
+
+If you already use [Homebrew](https://brew.sh), paste this into Terminal:
 
 ```sh
 brew tap victor-codes/tap
@@ -19,25 +21,38 @@ brew trust victor-codes/tap
 brew install --cask tab-switcher
 ```
 
-`brew upgrade --cask tab-switcher` gets new versions; `brew uninstall --cask tab-switcher` removes it.
+`brew upgrade --cask tab-switcher` gets new versions. Then [turn it on in Safari](#turn-it-on-in-safari).
 
-Without Homebrew, download `TabSwitcher-<version>.dmg` from the [latest release](https://github.com/victor-codes/tab-switcher/releases/latest), open it, and drag **Tab Switcher** onto the Applications folder.
+### Download it yourself
 
-### First launch
+Tab Switcher isn't checked by Apple yet, so macOS will block it twice before it opens. This is expected, and you only need to do it once.
 
-Releases are not notarized yet, so macOS and Safari need a few extra steps:
+1. Download **TabSwitcher.dmg** from the [latest release](https://github.com/victor-codes/tab-switcher/releases/latest).
+2. Open the downloaded file. macOS blocks it and says it can't be opened. Click **Done**.
+   - Open **System Settings** › **Privacy & Security**, scroll down to the bottom and click **Open Anyway**. Confirm with your password or Touch ID.
+   - Open the downloaded file again, then drag **Tab Switcher** onto the **Applications** folder.
+3. Open **Tab Switcher** from your Applications folder. macOS blocks it again with the same message.
+   - Go back to **System Settings** › **Privacy & Security**, scroll down and click **Open Anyway** again.
+   - Open Tab Switcher again. This time its window opens.
+4. If Safari is open, quit it with **⌘Q** (closing the window isn't enough) and open it again.
 
-1. If macOS says Tab Switcher can't be opened, clear the download flag and open it again:
+### Turn it on in Safari
 
-   ```sh
-   xattr -dr com.apple.quarantine "/Applications/Tab Switcher.app"
-   ```
+1. **Allow unsigned extensions.** Safari only runs extensions that aren't from the App Store when this is on.
+   - In Safari, open **Safari** › **Settings** › **Advanced** and turn on **Show features for web developers**.
+   - Click the new **Developer** tab and turn on **Allow unsigned extensions**. Safari asks for your password.
+   - Safari turns this off every time it quits. If ⌃Tab stops working after you restart Safari or your Mac, turn it on again.
+2. **Turn on Tab Switcher.** Click the **Extensions** tab and tick **Tab Switcher**.
+3. **Allow it on all websites.** With Tab Switcher selected, click **Edit Websites…**, find **Other Websites** at the bottom and set it to **Allow**. The switcher draws on the page you're looking at, so it needs this to appear.
+4. **Try it:** press **⌃Tab** (Control and Tab) in Safari.
 
-2. If Safari was open while you installed or upgraded, quit it (⌘Q) and open it again. Until you do, the extension can't reach the app, and ⌃Tab falls back to the in-page switcher, which can't show on the Start Page or Safari's own pages.
+When you're done, close the Tab Switcher window. It keeps running in the background so the shortcuts work: with the window closed it has no Dock or menu bar icon, and it opens by itself when you log in (you can turn that off in System Settings › General › Login Items). Open Tab Switcher again to change its settings. To stop it completely, open it and choose **Quit Completely** (⌥⌘Q).
 
-3. In Safari, turn on **Allow unsigned extensions** (see [Allowing an unsigned extension](#allowing-an-unsigned-extension-local-development) below). Safari turns this off each time it quits, so turn it on again after restarting Safari.
+### Updating
 
-Then follow [Setting it up](#setting-it-up).
+With Homebrew, run `brew upgrade --cask tab-switcher`. Otherwise download the new **TabSwitcher.dmg** and drag it onto the Applications folder again, replacing the old one; macOS may ask you to click **Open Anyway** again.
+
+After updating, quit Safari with **⌘Q**, open it again, and turn **Allow unsigned extensions** back on.
 
 ## Releasing
 
@@ -61,14 +76,6 @@ Safari may only load locally built extensions when unsigned extensions are allow
 1. In Safari, open Settings › Advanced and turn on **Show features for web developers**.
 2. In Settings › Developer, turn on **Allow unsigned extensions** (Safari asks for your password).
 3. Open the Tab Switcher app once so Safari registers the extension, then turn it on in Settings › Extensions.
-
-## Setting it up
-
-1. **Turn on Tab Switcher** in Safari Settings › Extensions.
-2. **Allow it on all websites.** Next to Tab Switcher, choose Edit Websites… and set Other Websites to Allow. The switcher draws on the page and needs to see when you release Control.
-3. **Try it:** press ⌃Tab in Safari.
-
-When you're done, close the window. Tab Switcher keeps running so the shortcuts work: with the window closed it has no Dock or menu bar icon, and it opens at login (it registers itself as a login item; turn that off in System Settings › General › Login Items). ⌘Q closes the window too; **Quit Completely** (⌥⌘Q) stops it. Opening Tab Switcher again brings the window back.
 
 ## Shortcuts
 
