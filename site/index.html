@@ -309,6 +309,10 @@ ol.steps p { margin: 0 0 10px; color: var(--ink2); }
 .note p { margin: 0 0 10px; }
 .note p:last-child { margin: 0; }
 
+.alt { max-width: 700px; margin-top: 22px; color: var(--ink2); font-size: 16px; }
+.alt summary { cursor: pointer; color: var(--ink); font-weight: 600; }
+.alt p { margin: 12px 0 0; }
+
 footer { margin-top: 96px; padding: 26px 0 44px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; font-size: 15px; color: var(--ink2); }
 
 @media (max-width: 720px) {
@@ -344,8 +348,8 @@ footer { margin-top: 96px; padding: 26px 0 44px; border-top: 1px solid var(--lin
       <p class="lede">Press <span class="kbd">⌃ Tab</span> to go back to the tab you were just on. Hold <span class="kbd">⌃</span> and keep tapping <span class="kbd">Tab</span> to pick from the rest.</p>
       <div class="actions">
         <a class="btn" href="https://github.com/victor-codes/tab-switcher/releases/latest/download/TabSwitcher.dmg"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8.2M4.6 7 8 10.4 11.4 7M3 13.5h10"/></svg>Download for Mac</a>
-        <a href="#install">Install with Homebrew</a>
-        <span class="fine">Version 1.1.3. Free. macOS 14 and Safari 17 or later.</span>
+        <a href="#install">How to install</a>
+        <span class="fine">Free. macOS 14 and Safari 17 or later.</span>
       </div>
     </div>
 
@@ -402,7 +406,6 @@ footer { margin-top: 96px; padding: 26px 0 44px; border-top: 1px solid var(--lin
         <div><h3>Works anywhere in Safari</h3><p>The shortcuts work in the address bar and on the Start Page too. Other apps keep ⌃ Tab for themselves.</p></div>
         <div><h3>Your own shortcuts</h3><p>Change both shortcuts in the Tab Switcher app, and choose how many tabs the switcher shows, from 4 to 12.</p></div>
         <div><h3>Nothing leaves your Mac</h3><p>No network requests and no analytics. Tab order and previews stay in Safari on this Mac. Private windows are never captured.</p></div>
-        <div><h3>One order per window</h3><p>Each Safari window keeps its own recent-tab order. The shortcut acts on the window in front.</p></div>
       </div>
     </section>
 
@@ -410,12 +413,7 @@ footer { margin-top: 96px; padding: 26px 0 44px; border-top: 1px solid var(--lin
       <h2>Install</h2>
       <ol class="steps">
         <li>
-          <h3>Install the app</h3>
-          <p>If you use <a href="https://brew.sh">Homebrew</a>, paste this into Terminal:</p>
-          <div class="cmd"><pre id="brew">brew tap victor-codes/tap
-brew trust victor-codes/tap
-brew install --cask tab-switcher</pre><button class="copy" type="button" data-copy="brew">Copy</button></div>
-          <p>Otherwise, download it:</p>
+          <h3>Download the app</h3>
           <a class="btn" href="https://github.com/victor-codes/tab-switcher/releases/latest/download/TabSwitcher.dmg"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8.2M4.6 7 8 10.4 11.4 7M3 13.5h10"/></svg>Download for Mac</a>
           <p>Tab Switcher isn't checked by Apple yet, so macOS blocks it twice. That's expected, and you only do this once:</p>
           <ul class="substeps">
@@ -442,12 +440,18 @@ brew install --cask tab-switcher</pre><button class="copy" type="button" data-co
         <p><strong>Safari turns off Allow unsigned extensions every time it quits.</strong> If ⌃ Tab stops working after you restart Safari or your Mac, turn it on again in Safari › Settings › Developer.</p>
         <p>After installing an update, quit Safari with ⌘Q and open it again.</p>
       </div>
+      <details class="alt">
+        <summary>Prefer Terminal? Install with Homebrew instead</summary>
+        <p>Paste this into Terminal, then carry on from step 2. If macOS blocks the app the first time you open it, click <strong>Open Anyway</strong> in Privacy &amp; Security.</p>
+        <div class="cmd"><pre id="brew">brew tap victor-codes/tap
+brew trust victor-codes/tap
+brew install --cask tab-switcher</pre><button class="copy" type="button" data-copy="brew">Copy</button></div>
+      </details>
     </section>
   </main>
 
   <footer>
-    <span>Made by <a href="https://ayovictor.xyz">Victor Adedapo</a></span>
-    <span><a href="https://github.com/victor-codes/tab-switcher">Source on GitHub</a></span>
+    <span>Built by <a href="https://ayovictor.xyz">Victor Adedapo</a></span>
   </footer>
 </div>
 
