@@ -73,6 +73,9 @@ final class ShortcutAgent: NSObject {
                            name: NSWorkspace.didTerminateApplicationNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(forgetSnapshots),
                                                name: .panelSnapshotsForget, object: nil)
+        // Changed in Safari's toolbar popover while Safari is in front: claim the new shortcuts now.
+        NotificationCenter.default.addObserver(self, selector: #selector(sharedSettingsChanged),
+                                               name: .sharedSettingsChanged, object: nil)
         update(frontmost: NSWorkspace.shared.frontmostApplication)
         snapshotPort.onSnapshot = { [weak self] snapshot in self?.receive(snapshot) }
         snapshotPort.onFocus = { [weak self] windowId, bounds in self?.focusChanged(windowId, bounds: bounds) }
@@ -137,6 +140,10 @@ final class ShortcutAgent: NSObject {
         snapshots.clear()
         panel.forgetImages()
         if session.phase == .shown { run(.escape) }
+    }
+
+    @objc private func sharedSettingsChanged() {
+        update(frontmost: NSWorkspace.shared.frontmostApplication)
     }
 
     private func update(frontmost: NSRunningApplication?) {

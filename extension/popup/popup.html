@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>Tab Switcher</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <header>
+    <img src="../images/icon-48.png" alt="" width="24" height="24">
+    <h1>Tab Switcher</h1>
+  </header>
+
+  <p class="notice" id="notice" role="status" hidden></p>
+
+  <section aria-labelledby="h-switcher">
+    <h2 id="h-switcher">Switcher</h2>
+    <div class="group">
+      <label class="row">
+        <span class="text">
+          <span class="title">Show the switcher</span>
+          <span class="detail">When off, each press goes straight to the tab.</span>
+        </span>
+        <input type="checkbox" role="switch" data-key="overlay" disabled>
+      </label>
+      <label class="row">
+        <span class="text">
+          <span class="title">Show the switcher above Safari</span>
+          <span class="detail">Also appears over the Start Page, error pages and Screen Time. When off, it is drawn inside the page.</span>
+        </span>
+        <input type="checkbox" role="switch" data-key="panel" disabled>
+      </label>
+      <label class="row">
+        <span class="text">
+          <span class="title">Show page previews</span>
+          <span class="detail">Turning this off deletes saved previews.</span>
+        </span>
+        <input type="checkbox" role="switch" data-key="previews" disabled>
+      </label>
+      <label class="row">
+        <span class="text"><span class="title">Tabs shown</span></span>
+        <select data-key="maxItems" disabled></select>
+      </label>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-shortcuts">
+    <h2 id="h-shortcuts">Shortcuts</h2>
+    <div class="group">
+      <div class="row">
+        <span class="text"><span class="title">Next tab</span></span>
+        <kbd id="sc-next"></kbd>
+      </div>
+      <div class="row">
+        <span class="text"><span class="title">Previous tab</span></span>
+        <kbd id="sc-prev"></kbd>
+      </div>
+    </div>
+    <div class="foot">
+      <span>Tab Switcher holds these keys while Safari is in front, so they’re changed in the app.</span>
+      <button type="button" id="open-app">Change…</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-privacy">
+    <h2 id="h-privacy">Privacy</h2>
+    <div class="group">
+      <div class="row" id="clear-row">
+        <span class="text">
+          <span class="title">History</span>
+          <span class="detail" id="clear-detail">Recent tabs, site icons and previews</span>
+        </span>
+        <button type="button" id="clear">Clear…</button>
+      </div>
+      <div class="row confirm" id="clear-confirm" hidden>
+        <span class="text">
+          <span class="title">Clear recent tabs, site icons and previews?</span>
+          <span class="detail">This can’t be undone.</span>
+        </span>
+        <span class="buttons">
+          <button type="button" id="clear-cancel">Cancel</button>
+          <button type="button" id="clear-go" class="destructive">Clear</button>
+        </span>
+      </div>
+    </div>
+    <p class="lock">Everything stays on this Mac. No network access, no analytics.</p>
+  </section>
+</body>
+</html>

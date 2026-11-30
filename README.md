@@ -92,7 +92,7 @@ If Tab Switcher isn't running, the content script still catches the shortcuts wh
 
 ## Settings
 
-All settings are in the Tab Switcher app; the extension has no settings page of its own. The app saves each change at once to a shared App Group. The extension's native handler (`TabSwitcher Extension/SafariWebExtensionHandler.swift`) returns them to the extension (`extension/core/appsync.js`), which applies them whenever its background starts or a Safari window becomes active, so a change shows up as soon as you switch back to Safari.
+The settings are in the Tab Switcher app, and also in a popover from Tab Switcher's button in Safari's toolbar (`extension/popup/`). The app saves each change at once to a shared App Group; the popover saves through the extension's native handler (`settings:set`), which checks each value as the app does, writes the App Group and tells the running app, so a change made in Safari applies at once. The popover shows the shortcuts but opens the app to change them: while Safari is in front the app holds those keys, so the popover never sees them pressed. The extension's native handler (`TabSwitcher Extension/SafariWebExtensionHandler.swift`) returns them to the extension (`extension/core/appsync.js`), which applies them whenever its background starts or a Safari window becomes active, so a change shows up as soon as you switch back to Safari.
 
 - **Show the switcher** (on by default). When off, each tap switches straight away without drawing anything.
 - **Show the switcher above Safari** (on by default). The Tab Switcher app draws the switcher in its own floating panel over Safari, so it also appears on the Start Page, error pages, PDFs, the Screen Time limit screen and sites Tab Switcher may not access. When off, or when the app is not running, the switcher is drawn inside the page as before.
@@ -109,7 +109,7 @@ All settings are in the Tab Switcher app; the extension has no settings page of 
 | `storage` | Keep the recent-tab order, previews and your settings in Safari's extension storage on this Mac. |
 | `activeTab` | Take a small preview of the tab you are looking at. |
 | `alarms` | Wake the extension every 30 seconds so a shortcut press is never lost. Safari unloads an idle extension, and the app's key presses cannot wake it. |
-| `nativeMessaging` | Read the settings you chose in the Tab Switcher app, receive shortcut presses from the app, and pass the recent-tab list to the app so it can draw the switcher above Safari (all on this Mac). |
+| `nativeMessaging` | Read and save the settings you choose in the Tab Switcher app or the toolbar popover, receive shortcut presses from the app, and pass the recent-tab list to the app so it can draw the switcher above Safari (all on this Mac). |
 | Access to all websites | Draw the switcher on the page and notice when you release Control. Without it, Tab Switcher falls back to quick-flip mode (below). |
 
 ## Privacy
@@ -125,9 +125,9 @@ Nothing leaves your Mac. Tab Switcher makes no network requests and has no analy
 ## Project layout
 
 ```
-extension/          Web extension (manifest, background, content script, icons)
+extension/          Web extension (manifest, background, content script, toolbar popover, icons)
 TabSwitcher/            The app: setup and all settings (SwiftUI)
-TabSwitcher Extension/  Safari web extension target (handler that serves the app's settings)
+TabSwitcher Extension/  Safari web extension target (handler that reads and saves the shared settings)
 tests/              node:test unit tests  (run: node --test tests/)
 tools/              Developer tools, not shipped (make-icons.swift regenerates all icons)
 ```

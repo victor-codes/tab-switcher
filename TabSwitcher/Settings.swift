@@ -63,9 +63,103 @@ struct TabSwitcherSettings: Codable, Equatable {
     }
 }
 
+extension TabSwitcherSettings {
+    /// Why an edit from the extension's settings popover was refused.
+    struct EditError: Error, Equatable {
+        let message: String
+    }
+
+    /// These settings with `patch` applied: only the keys it has, each checked strictly (no
+    /// silent fallback to a default, unlike decoding). Used by the extension's native handler
+    /// for `settings:set`, so the popover can't save what the app would refuse.
+    func applying(_ patch: [String: Any]) throws -> TabSwitcherSettings {
+        var next = self
+        for (key, value) in patch {
+            switch key {
+            case "overlay", "previews", "panel":
+                guard let flag = value as? Bool, CFGetTypeID(value as CFTypeRef) == CFBooleanGetTypeID() else {
+                    throw EditError(message: "\(key) must be true or false.")
+                }
+                if key == "overlay" { next.overlay = flag } else if key == "previews" { next.previews = flag } else { next.panel = flag }
+            case "maxItems":
+                guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+                      number.doubleValue == Double(number.intValue),
+                      Self.maxItemsRange.contains(number.intValue) else {
+                    throw EditError(message: "Tabs shown must be \(Self.maxItemsRange.lowerBound) to \(Self.maxItemsRange.upperBound).")
+                }
+                next.maxItems = number.intValue
+            case "shortcuts":
+                guard let pair = value as? [String: Any],
+                      let nextKey = Self.shortcut(pair["next"]), let prevKey = Self.shortcut(pair["prev"]) else {
+                    throw EditError(message: "Each shortcut needs Control, Option or Command, plus a key.")
+                }
+                if let problem = ShortcutRules.pairProblem(nextKey, prevKey) { throw EditError(message: problem) }
+                next.shortcuts = ShortcutPair(next: nextKey, prev: prevKey)
+            default:
+                throw EditError(message: "Unknown setting \(key).")
+            }
+        }
+        return next
+    }
+
+    private static func shortcut(_ raw: Any?) -> Shortcut? {
+        guard let raw = raw as? [String: Any], let code = raw["code"] as? String else { return nil }
+        let flag = { (k: String) in (raw[k] as? Bool) ?? false }
+        return Shortcut(ctrl: flag("ctrl"), alt: flag("alt"), shift: flag("shift"), meta: flag("meta"), code: code)
+    }
+}
+
 extension Notification.Name {
     /// The app should forget the tab snapshots it holds ("Clear…", or the panel turned off).
     static let panelSnapshotsForget = Notification.Name("TabSwitcherPanelSnapshotsForget")
+    /// The settings in the App Group were changed outside this app (the extension's popover).
+    /// The shortcut agent claims the new shortcuts; an open settings window shows the new values.
+    static let sharedSettingsChanged = Notification.Name("TabSwitcherSharedSettingsChanged")
+}
+
+// MARK: - Changes from the extension
+
+/// The extension's native handler writes settings from Safari's toolbar popover, and tells the
+/// app with a Darwin notification (no payload; both sides then read the App Group). Names are
+/// prefixed with the App Group so another copy of the app can't hear them.
+enum SharedSettingsSignal {
+    /// Settings were saved.
+    static let changedSuffix = ".settingsChanged"
+    /// "Clear…" was used, or the panel was turned off: forget the tab snapshots.
+    static let forgetSuffix = ".forgetSnapshots"
+
+    static var group: String? {
+        Bundle.main.object(forInfoDictionaryKey: "TabSwitcherAppGroup") as? String
+    }
+
+    /// Called by the extension's native handler.
+    static func post(_ suffix: String) {
+        guard let group else { return }
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
+                                             CFNotificationName((group + suffix) as CFString), nil, nil, true)
+    }
+}
+
+/// In the app: turns the extension's Darwin notifications into `.sharedSettingsChanged` and
+/// `.panelSnapshotsForget` on the main thread. Start once, at launch.
+final class SharedSettingsListener {
+    static let shared = SharedSettingsListener()
+    private var started = false
+
+    func start() {
+        guard !started, let group = SharedSettingsSignal.group else { return }
+        started = true
+        let center = CFNotificationCenterGetDarwinNotifyCenter()
+        let me = Unmanaged.passUnretained(self).toOpaque()
+        for suffix in [SharedSettingsSignal.changedSuffix, SharedSettingsSignal.forgetSuffix] {
+            CFNotificationCenterAddObserver(center, me, { _, _, name, _, _ in
+                let forget = (name?.rawValue as String?)?.hasSuffix(SharedSettingsSignal.forgetSuffix) == true
+                DispatchQueue.main.async {
+                    NotificationCenter.default.post(name: forget ? .panelSnapshotsForget : .sharedSettingsChanged, object: nil)
+                }
+            }, (group + suffix) as CFString, nil, .deliverImmediately)
+        }
+    }
 }
 
 // MARK: - Store
@@ -78,7 +172,7 @@ final class SettingsStore: ObservableObject {
 
     @Published var settings: TabSwitcherSettings {
         didSet {
-            guard settings != oldValue else { return }
+            guard settings != oldValue, !reloading else { return }
             save()
             // Turning the panel off forgets what it was going to show.
             if oldValue.panel && !settings.panel {
@@ -100,6 +194,25 @@ final class SettingsStore: ObservableObject {
             settings = TabSwitcherSettings()
             save()
         }
+        changeObserver = NotificationCenter.default.addObserver(
+            forName: .sharedSettingsChanged, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.reload() }
+        }
+    }
+
+    private var changeObserver: NSObjectProtocol?
+    /// True while showing values saved elsewhere: they are already saved, and the handler
+    /// already told the app about a panel turned off.
+    private var reloading = false
+
+    /// Show what the extension's popover saved.
+    func reload() {
+        guard let data = defaults?.data(forKey: Self.settingsKey),
+              let saved = try? JSONDecoder().decode(TabSwitcherSettings.self, from: data),
+              saved != settings else { return }
+        reloading = true
+        settings = saved
+        reloading = false
     }
 
     /// False when the shared App Group is unavailable (a build signed without a team).

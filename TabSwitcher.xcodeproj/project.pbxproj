@@ -20,6 +20,7 @@
 		A66738F830A6FD0E0098F1B9 /* content in Resources */ = {isa = PBXBuildFile; fileRef = A66738F130A6FD0E0098F1B9 /* content */; };
 		A66738F930A6FD0E0098F1B9 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = A66738F230A6FD0E0098F1B9 /* manifest.json */; };
 		A66738FA30A6FD0E0098F1B9 /* _locales in Resources */ = {isa = PBXBuildFile; fileRef = A66738F330A6FD0E0098F1B9 /* _locales */; };
+		C2B0000000000000000000B1 /* popup in Resources */ = {isa = PBXBuildFile; fileRef = C2B0000000000000000000A1 /* popup */; };
 		C9539333BD9807CB43D1E7A6 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A2E54C36BD1E07C14D6E3699 /* Cocoa.framework */; };
 		F35019D3AF4B41F712FA5196 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 134C2FDB1D81328B874DF3CE /* Settings.swift */; };
 		B1A0000000000000000000B1 /* SwitcherPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A0000000000000000000A1 /* SwitcherPanel.swift */; };
@@ -71,6 +72,7 @@
 		A66738F130A6FD0E0098F1B9 /* content */ = {isa = PBXFileReference; lastKnownFileType = folder; name = content; path = ../extension/content; sourceTree = "<group>"; };
 		A66738F230A6FD0E0098F1B9 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = ../extension/manifest.json; sourceTree = "<group>"; };
 		A66738F330A6FD0E0098F1B9 /* _locales */ = {isa = PBXFileReference; lastKnownFileType = folder; name = _locales; path = ../extension/_locales; sourceTree = "<group>"; };
+		C2B0000000000000000000A1 /* popup */ = {isa = PBXFileReference; lastKnownFileType = folder; name = popup; path = ../extension/popup; sourceTree = "<group>"; };
 		B1A0000000000000000000A1 /* SwitcherPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwitcherPanel.swift; sourceTree = "<group>"; };
 		B1A0000000000000000000A2 /* SwitcherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwitcherView.swift; sourceTree = "<group>"; };
 		B1A0000000000000000000A3 /* SnapshotStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotStore.swift; sourceTree = "<group>"; };
@@ -147,6 +149,7 @@
 			isa = PBXGroup;
 			children = (
 				A66738EE30A6FD0E0098F1B9 /* core */,
+				C2B0000000000000000000A1 /* popup */,
 				A66738EF30A6FD0E0098F1B9 /* background.js */,
 				A66738F030A6FD0E0098F1B9 /* images */,
 				A66738F130A6FD0E0098F1B9 /* content */,
@@ -269,6 +272,7 @@
 				A66738F530A6FD0E0098F1B9 /* core in Resources */,
 				A66738F930A6FD0E0098F1B9 /* manifest.json in Resources */,
 				A66738FA30A6FD0E0098F1B9 /* _locales in Resources */,
+				C2B0000000000000000000B1 /* popup in Resources */,
 				A66738F830A6FD0E0098F1B9 /* content in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -296,6 +300,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A66738E130A6FD0E0098F1B9 /* SafariWebExtensionHandler.swift in Sources */,
+				F35019D3AF4B41F712FA5196 /* Settings.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

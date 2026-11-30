@@ -10,5 +10,9 @@
   "switcher_untitled": {
     "message": "Untitled",
     "description": "Shown in the tab switcher for a tab that has neither a title nor a host."
+  },
+  "action_title": {
+    "message": "Tab Switcher Settings",
+    "description": "Tooltip for the toolbar button, which opens the settings popover."
   }
 }

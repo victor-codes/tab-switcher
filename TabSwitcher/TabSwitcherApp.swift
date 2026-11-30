@@ -44,6 +44,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let agent = ShortcutAgent()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Settings changed in Safari's toolbar popover reach the app as notifications.
+        SharedSettingsListener.shared.start()
         agent.start()
         let center = NotificationCenter.default
         center.addObserver(self, selector: #selector(windowWillClose(_:)), name: NSWindow.willCloseNotification, object: nil)
