@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tab Switcher for Safari</title>
+<meta name="description" content="A Safari extension for Mac that switches tabs in the order you used them. Press Control-Tab to go back to the tab you were just on.">
+<meta property="og:title" content="Tab Switcher for Safari">
+<meta property="og:description" content="Switch Safari tabs in the order you used them. Press Control-Tab to go back to the tab you were just on.">
+<meta property="og:image" content="/icon.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.png">
+<meta name="color-scheme" content="light dark">
+<style>
+:root {
+  --bg: #f1f3f8;
+  --ink: #12151c;
+  --ink2: #586072;
+  --line: rgba(18, 21, 28, 0.12);
+  --blue: #1b6cf0;
+  --slate: #c6d1e6;
+  --win: #ffffff;
+  --chrome: #e6e9f0;
+  --tab-on: #ffffff;
+  --key: #ffffff;
+  --key-edge: #b9c1d1;
+  --code: #e4e8f0;
+  /* switcher (same values as the extension) */
+  --s-fg: #1d1d1f;
+  --s-panel: rgba(244, 244, 247, 0.72);
+  --s-rim: rgba(255, 255, 255, 0.65);
+  --s-plate: rgba(0, 0, 0, 0.08);
+  --s-thumb-edge: rgba(0, 0, 0, 0.08);
+  --s-shadow: 0 24px 64px rgba(0,0,0,0.22), 0 8px 20px rgba(0,0,0,0.10), 0 0 0 0.5px rgba(0,0,0,0.12);
+  --art-bg: #ffffff;
+  --art-ink: rgba(18, 21, 28, 0.82);
+  --art-soft: rgba(18, 21, 28, 0.12);
+  /* macOS window chrome */
+  --w-edge: rgba(0, 0, 0, 0.22);
+  --w-rim: transparent;
+  --tb: #f6f6f6;
+  --tb-ink: #4a4a4f;
+  --tb-line: rgba(0, 0, 0, 0.12);
+  --addr: rgba(0, 0, 0, 0.055);
+  --tabbar: #e4e4e6;
+  --tab-ink: #5f5f64;
+  --tab-hover: rgba(0, 0, 0, 0.04);
+  --pill: rgba(255, 255, 255, 0.78);
+  --pill-edge: rgba(0, 0, 0, 0.10);
+  --pill-hover: rgba(0, 0, 0, 0.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c0f15;
+    --ink: #eef1f6;
+    --ink2: #939cae;
+    --line: rgba(238, 241, 246, 0.14);
+    --blue: #5596ff;
+    --slate: #2a3346;
+    --win: #171b23;
+    --chrome: #232833;
+    --tab-on: #171b23;
+    --key: #262c38;
+    --key-edge: #06080c;
+    --code: #1a1f29;
+    --s-fg: #f5f5f7;
+    --s-panel: rgba(36, 36, 40, 0.70);
+    --s-rim: rgba(255, 255, 255, 0.14);
+    --s-plate: rgba(255, 255, 255, 0.11);
+    --s-thumb-edge: rgba(255, 255, 255, 0.10);
+    --s-shadow: 0 24px 64px rgba(0,0,0,0.50), 0 8px 20px rgba(0,0,0,0.30), 0 0 0 0.5px rgba(0,0,0,0.60);
+    --art-bg: #1b2029;
+    --art-ink: rgba(238, 241, 246, 0.85);
+    --art-soft: rgba(238, 241, 246, 0.13);
+    --w-edge: rgba(0, 0, 0, 0.85);
+    --w-rim: rgba(255, 255, 255, 0.16);
+    --tb: #323236;
+    --tb-ink: #c9c9ce;
+    --tb-line: rgba(0, 0, 0, 0.55);
+    --addr: rgba(255, 255, 255, 0.08);
+    --tabbar: #232326;
+    --tab-ink: #a1a1a6;
+    --tab-hover: rgba(255, 255, 255, 0.04);
+    --pill: rgba(44, 48, 58, 0.78);
+    --pill-edge: rgba(255, 255, 255, 0.12);
+    --pill-hover: rgba(255, 255, 255, 0.06);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { color: var(--blue); }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
+.page { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+/* Top bar */
+.top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; }
+.brand img { width: 34px; height: 34px; display: block; }
+.top nav { display: flex; gap: 22px; font-size: 15px; color: var(--ink2); }
+.top nav a { text-decoration: none; }
+
+/* Hero */
+.hero { padding: 56px 0 40px; max-width: 760px; }
+h1 {
+  margin: 0;
+  font: 700 clamp(40px, 7.4vw, 76px)/1.0 -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.lede { margin: 24px 0 0; max-width: 34em; font-size: clamp(18px, 2.1vw, 21px); line-height: 1.45; color: var(--ink2); }
+.kbd {
+  display: inline-block; padding: 0 0.42em; margin: 0 0.05em;
+  border-radius: 6px; background: var(--key); color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line), 0 1.5px 0 var(--key-edge);
+  font-size: 0.86em; line-height: 1.55; white-space: nowrap;
+}
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 32px; }
+.btn {
+  display: inline-flex; align-items: center; height: 46px; padding: 0 22px;
+  border-radius: 12px; background: var(--blue); color: #fff; font-weight: 600; font-size: 16px;
+  text-decoration: none;
+}
+.btn:hover { color: #fff; filter: brightness(1.08); }
+.btn svg { width: 17px; height: 17px; margin: 0 8px 0 -4px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.steps .btn { margin: 4px 0 2px; }
+.fine { font-size: 15px; color: var(--ink2); }
+
+/* Demo */
+.demo { margin-top: 28px; }
+
+/* The showcase: the window sits on the page itself, a little wider than the text on large screens,
+   with room below for the floating switch. */
+.showcase { position: relative; padding-bottom: 26px; }
+@media (min-width: 1200px) { .showcase { margin: 0 -64px; } }
+
+/* Watch / Try it: a floating pill centered on the window's bottom edge. */
+.seg {
+  position: absolute; left: 50%; bottom: 0; z-index: 2; transform: translate(-50%, 50%);
+  display: flex; gap: 2px; padding: 4px; border-radius: 999px;
+  background: var(--pill); color: var(--ink);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 0 0 0.5px var(--pill-edge), 0 12px 32px -8px rgba(10, 20, 45, 0.35), 0 2px 6px rgba(10, 20, 45, 0.10);
+}
+.seg button {
+  display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 18px 0 14px;
+  border: 0; border-radius: 999px; background: transparent; color: inherit;
+  font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer;
+  transition: background-color 160ms, color 160ms;
+}
+.seg button:hover { background: var(--pill-hover); }
+.seg button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+.seg svg { width: 14px; height: 14px; flex: none; fill: currentColor; }
+
+/* A macOS window: hairline edge, inner highlight in dark mode, soft two-layer shadow. */
+.stage { position: relative; aspect-ratio: 1662 / 1080; }
+.window, .film {
+  position: absolute; inset: 0;
+  border-radius: 12px; overflow: hidden;
+  box-shadow: 0 0 0 0.5px var(--w-edge), inset 0 0 0 0.5px var(--w-rim), 0 22px 60px -12px rgba(10, 20, 45, 0.38), 0 6px 16px -6px rgba(10, 20, 45, 0.18);
+}
+.window { display: flex; flex-direction: column; background: var(--win); }
+.film { background: #000; }
+.film video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.demo [hidden] { display: none; }
+
+/* Safari's toolbar and tab bar (separate layout) */
+.toolbar {
+  display: flex; align-items: center; gap: 6px; height: 52px; padding: 0 14px;
+  background: var(--tb); color: var(--tb-ink);
+  border-bottom: 0.5px solid var(--tb-line);
+}
+.lights { display: flex; gap: 8px; padding-right: 12px; }
+.lights i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.18); }
+.lights i:nth-child(1) { background: #ff5f57; }
+.lights i:nth-child(2) { background: #febc2e; }
+.lights i:nth-child(3) { background: #28c840; }
+.ico { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; flex: none; }
+.ico svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ico.dim { opacity: 0.35; }
+.addr {
+  flex: 0 1 46%; margin: 0 auto; height: 32px; min-width: 0;
+  display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px;
+  border-radius: 8px; background: var(--addr); color: var(--ink);
+  font-size: 13px; white-space: nowrap; overflow: hidden;
+}
+.addr svg { width: 11px; height: 11px; flex: none; fill: currentColor; opacity: 0.55; }
+.addr span { overflow: hidden; text-overflow: ellipsis; }
+.tabs {
+  display: flex; gap: 0; height: 30px; padding: 0 6px; flex: none;
+  background: var(--tabbar); border-bottom: 0.5px solid var(--tb-line);
+}
+.tab {
+  position: relative; flex: 1 1 0; min-width: 0; height: 100%; padding: 0 10px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  border: 0; background: transparent; color: var(--tab-ink);
+  font: inherit; font-size: 12px; cursor: pointer;
+}
+.tab + .tab::before { content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 0.5px; background: var(--tb-line); }
+.tab[aria-selected="true"] + .tab::before, .tab[aria-selected="true"]::before { display: none; }
+.tab:hover { background: var(--tab-hover); }
+.tab span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tab[aria-selected="true"] { background: var(--tb); color: var(--ink); font-weight: 500; box-shadow: 0 0 0 0.5px var(--tb-line); }
+.fav {
+  flex: 0 0 16px; width: 16px; height: 16px; border-radius: 4px;
+  background: hsl(var(--h) 70% 52%); color: #fff;
+  font-size: 10px; font-weight: 700; line-height: 16px; text-align: center;
+}
+.view { position: relative; flex: 1; min-height: 0; }
+.view > .art { position: absolute; inset: 0; }
+.caption { margin: 22px auto 0; max-width: 34em; font-size: 15px; color: var(--ink2); text-align: center; }
+
+/* A drawn page; every size is relative to its own width so it scales to a thumbnail. */
+.art { container-type: inline-size; background: var(--art-bg); overflow: hidden; }
+.art-in { padding: 5cqw 7cqw; }
+.art-nav { display: flex; align-items: center; gap: 2cqw; }
+.art-nav b { width: 3.2cqw; height: 3.2cqw; border-radius: 0.8cqw; background: hsl(var(--h) 70% 52%); }
+.art-nav i { width: 7cqw; height: 1.1cqw; border-radius: 1cqw; background: var(--art-soft); }
+.art-nav i:first-of-type { margin-left: auto; }
+.art-title { margin-top: 5cqw; font-size: 4.6cqw; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; color: var(--art-ink); white-space: nowrap; }
+.art-body { display: grid; grid-template-columns: 1.15fr 1fr; gap: 4cqw; margin-top: 4cqw; }
+.art-pic { aspect-ratio: 16 / 10; border-radius: 1.6cqw; background: linear-gradient(140deg, hsl(var(--h) 80% 62%), hsl(calc(var(--h) + 40) 75% 48%)); }
+.art-lines { display: grid; gap: 1.7cqw; align-content: start; }
+.art-lines i { height: 1.3cqw; border-radius: 1cqw; background: var(--art-soft); }
+.art-lines i:nth-child(3n) { width: 62%; }
+.art-lines i:nth-child(4n) { width: 84%; }
+
+/* Switcher, matching the native panel (TabSwitcher/SwitcherView.swift): no entry animation.
+   It is laid out at real size in a virtual Safari window (.sw-vp) and scaled to fit the view. */
+.switcher {
+  position: absolute; inset: 0; display: none; overflow: hidden;
+  color: var(--s-fg); font: 13px/1.3 -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.switcher.open { display: block; }
+.sw-vp { position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center; transform-origin: 0 0; }
+.panel {
+  display: flex; max-width: 100%; padding: 14px; border-radius: 26px; corner-shape: superellipse(1.5); background: var(--s-panel);
+  -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%);
+  box-shadow: inset 0 0.5px 0 var(--s-rim), var(--s-shadow);
+  user-select: none; -webkit-user-select: none;
+}
+.cards { --cw: 200px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.card { flex: 0 0 var(--cw); min-width: 0; padding: 12px; border-radius: 18px; corner-shape: superellipse(1.5); cursor: default; }
+.card.sel { background: var(--s-plate); }
+.card .art { aspect-ratio: 14 / 9; border-radius: 8px; corner-shape: superellipse(1.5); box-shadow: 0 0 0 0.5px var(--s-thumb-edge), 0 1px 3px rgba(0,0,0,0.08); }
+.card-row { display: flex; align-items: center; gap: 6px; margin: 9px 0 2px; }
+.card-title {
+  flex: 1 1 auto; min-width: 0; font-weight: 500; letter-spacing: -0.006em; white-space: nowrap; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+
+/* Keys under the window */
+.keys { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 28px; margin-top: 30px; }
+.keyrow { display: flex; gap: 10px; }
+.key {
+  height: 68px; min-width: 68px; padding: 0 14px 4px;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end;
+  border: 0; border-radius: 13px; background: var(--key); color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line), 0 5px 0 var(--key-edge);
+  font: inherit; font-size: 13px; cursor: pointer; touch-action: manipulation;
+  transition: transform 60ms, box-shadow 60ms;
+}
+.key b { font-size: 22px; font-weight: 500; line-height: 1; margin-bottom: 4px; }
+.key.wide { min-width: 108px; }
+.key.down, .key:active { transform: translateY(4px); box-shadow: 0 0 0 1px var(--line), 0 1px 0 var(--key-edge); }
+.key.down { background: var(--blue); color: #fff; }
+.hint { flex: 1 1 280px; margin: 0; font-size: 15px; color: var(--ink2); max-width: 30em; }
+
+/* Text sections */
+section { padding: 84px 0 0; }
+h2 { margin: 0 0 28px; font-size: clamp(26px, 3.4vw, 36px); line-height: 1.1; letter-spacing: -0.025em; font-weight: 700; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px 44px; }
+.facts h3 { margin: 0 0 6px; font-size: 17px; font-weight: 600; }
+.facts p { margin: 0; color: var(--ink2); }
+
+ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; max-width: 700px; }
+ol.steps > li { counter-increment: step; position: relative; padding: 0 0 30px 46px; }
+ol.steps > li::before {
+  content: counter(step); position: absolute; left: 0; top: -2px;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--slate); color: var(--ink); font-weight: 600; font-size: 15px; line-height: 30px; text-align: center;
+}
+ol.steps h3 { margin: 0 0 6px; font-size: 17px; font-weight: 600; }
+ol.steps p { margin: 0 0 10px; color: var(--ink2); }
+.substeps { margin: 0 0 10px; padding-left: 20px; color: var(--ink2); }
+.substeps li { margin: 0 0 6px; }
+.substeps strong { color: var(--ink); font-weight: 600; }
+.cmd {
+  display: flex; align-items: flex-start; gap: 12px; margin: 10px 0;
+  padding: 13px 14px 13px 16px; border-radius: 12px; background: var(--code);
+}
+.cmd pre { flex: 1; margin: 0; overflow-x: auto; font: 14px/1.6 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre; }
+.copy {
+  flex: none; height: 30px; padding: 0 12px; border: 0; border-radius: 8px;
+  background: var(--key); color: var(--ink); box-shadow: 0 0 0 1px var(--line);
+  font: inherit; font-size: 13px; cursor: pointer;
+}
+.note { max-width: 700px; padding: 18px 20px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink2); font-size: 16px; }
+.note strong { color: var(--ink); }
+.note p { margin: 0 0 10px; }
+.note p:last-child { margin: 0; }
+
+footer { margin-top: 96px; padding: 26px 0 44px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; font-size: 15px; color: var(--ink2); }
+
+@media (max-width: 720px) {
+  .hero { padding-top: 28px; }
+  .tab span:last-child { display: none; }
+  .tab { padding: 0; }
+  .stage.trying { aspect-ratio: auto; height: 420px; }
+  .toolbar { height: 44px; padding: 0 10px; gap: 2px; }
+  .toolbar .opt { display: none; }
+  .lights { gap: 6px; padding-right: 6px; }
+  .lights i { width: 10px; height: 10px; }
+  .addr { flex: 1 1 auto; margin: 0 0 0 6px; }
+  .hint { flex-basis: 100%; text-align: center; }
+  .top nav a.opt { display: none; }
+  section { padding-top: 64px; }
+}
+@media (prefers-reduced-motion: reduce) { .key { transition: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="brand" href="/"><img src="/icon.png" alt="" width="34" height="34">Tab Switcher</a>
+    <nav>
+      <a class="opt" href="#install">Install</a>
+      <a href="https://github.com/victor-codes/tab-switcher">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>Switch Safari tabs in the order you used them.</h1>
+      <p class="lede">Press <span class="kbd">⌃ Tab</span> to go back to the tab you were just on. Hold <span class="kbd">⌃</span> and keep tapping <span class="kbd">Tab</span> to pick from the rest.</p>
+      <div class="actions">
+        <a class="btn" href="https://github.com/victor-codes/tab-switcher/releases/latest/download/TabSwitcher.dmg"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8.2M4.6 7 8 10.4 11.4 7M3 13.5h10"/></svg>Download for Mac</a>
+        <a href="#install">Install with Homebrew</a>
+        <span class="fine">Version 1.1.3. Free. macOS 14 and Safari 17 or later.</span>
+      </div>
+    </div>
+
+    <div class="demo">
+     <div class="showcase">
+      <div class="stage" id="stage">
+        <div class="seg" role="tablist" aria-label="Demo">
+          <button type="button" role="tab" id="m-watch" aria-selected="true" aria-controls="film"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 2.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L4.4 1.7a.6.6 0 0 0-.9.5z"/></svg>Watch</button>
+          <button type="button" role="tab" id="m-try" aria-selected="false" aria-controls="window"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 3.5A1.5 1.5 0 0 1 3.5 2h7A1.5 1.5 0 0 1 12 3.5v7a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 2 10.5zm2.6 1.3a.6.6 0 0 0-.85.85L5.1 7 3.75 8.35a.6.6 0 1 0 .85.85L6.4 7.4a.6.6 0 0 0 0-.85zM7 8.6a.6.6 0 0 0 0 1.2h3a.6.6 0 0 0 0-1.2z"/></svg>Try it</button>
+        </div>
+
+        <div class="film" id="film" role="tabpanel" aria-labelledby="m-watch">
+          <video id="video" src="/media/demo.mp4" poster="/media/demo-poster.jpg" muted loop playsinline preload="metadata"
+            aria-label="Screen recording: pressing Control-Tab in Safari shows the switcher over the Start Page and other tabs"></video>
+        </div>
+
+        <div class="window" id="window" role="tabpanel" aria-labelledby="m-try" hidden>
+          <div class="toolbar" aria-hidden="true">
+            <div class="lights"><i></i><i></i><i></i></div>
+            <span class="ico opt"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="3"/><path d="M7.5 3.5v13"/></svg></span>
+            <span class="ico"><svg viewBox="0 0 20 20"><path d="M12 4.5 6.5 10l5.5 5.5"/></svg></span>
+            <span class="ico dim"><svg viewBox="0 0 20 20"><path d="M8 4.5 13.5 10 8 15.5"/></svg></span>
+            <div class="addr"><svg viewBox="0 0 12 12"><path d="M3.5 5V3.8a2.5 2.5 0 0 1 5 0V5h.5a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 0h3V3.8a1.5 1.5 0 0 0-3 0z"/></svg><span id="host"></span></div>
+            <span class="ico opt"><svg viewBox="0 0 20 20"><path d="M10 2.5v10M6.5 6 10 2.5 13.5 6M6 8.5H5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 5 17.5h10a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 15 8.5h-1"/></svg></span>
+            <span class="ico"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></span>
+            <span class="ico opt"><svg viewBox="0 0 20 20"><rect x="2.5" y="5.5" width="11" height="11" rx="2"/><path d="M6.5 3h8.5a2 2 0 0 1 2 2v8.5"/></svg></span>
+          </div>
+          <div class="tabs" id="tabs" role="tablist" aria-label="Tabs"></div>
+          <div class="view">
+            <div class="art" id="view"></div>
+            <div class="switcher" id="switcher"><div class="sw-vp" id="sw-vp"><div class="panel"><div class="cards" id="cards"></div></div></div></div>
+          </div>
+        </div>
+      </div>
+     </div>
+
+      <p class="caption" id="caption">Recorded in Safari. Hold <span class="kbd">⌃</span> and tap <span class="kbd">Tab</span>, and the switcher shows over any page, including the Start Page.</p>
+
+      <div class="keys" id="keys" hidden>
+        <div class="keyrow">
+          <button class="key" id="k-ctrl" type="button" aria-label="Control: let go to switch"><b>⌃</b>control</button>
+          <button class="key" id="k-shift" type="button" aria-pressed="false" aria-label="Shift: go the other way"><b>⇧</b>shift</button>
+          <button class="key wide" id="k-tab" type="button" aria-label="Tab: next recent tab"><b>⇥</b>tab</button>
+        </div>
+        <p class="hint" id="hint">Try it. Tap the Tab key here, or hold <span class="kbd">⌥</span> on your keyboard and tap <span class="kbd">Tab</span>. Your browser keeps ⌃ Tab for itself on this page.</p>
+      </div>
+    </div>
+
+    <section>
+      <h2>What it does</h2>
+      <div class="facts">
+        <div><h3>One press goes back</h3><p>⌃ Tab takes you to the tab you used before this one. Press it again to return. Good for going between two pages.</p></div>
+        <div><h3>Hold to pick</h3><p>Keep ⌃ down and tap Tab to move through your recent tabs, with a preview of each. ⌃ ⇧ Tab moves the other way. Let go to switch, or press Esc to stay.</p></div>
+        <div><h3>Works anywhere in Safari</h3><p>The shortcuts work in the address bar and on the Start Page too. Other apps keep ⌃ Tab for themselves.</p></div>
+        <div><h3>Your own shortcuts</h3><p>Change both shortcuts in the Tab Switcher app, and choose how many tabs the switcher shows, from 4 to 12.</p></div>
+        <div><h3>Nothing leaves your Mac</h3><p>No network requests and no analytics. Tab order and previews stay in Safari on this Mac. Private windows are never captured.</p></div>
+        <div><h3>One order per window</h3><p>Each Safari window keeps its own recent-tab order. The shortcut acts on the window in front.</p></div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Install</h2>
+      <ol class="steps">
+        <li>
+          <h3>Install the app</h3>
+          <p>If you use <a href="https://brew.sh">Homebrew</a>, paste this into Terminal:</p>
+          <div class="cmd"><pre id="brew">brew tap victor-codes/tap
+brew trust victor-codes/tap
+brew install --cask tab-switcher</pre><button class="copy" type="button" data-copy="brew">Copy</button></div>
+          <p>Otherwise, download it:</p>
+          <a class="btn" href="https://github.com/victor-codes/tab-switcher/releases/latest/download/TabSwitcher.dmg"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8.2M4.6 7 8 10.4 11.4 7M3 13.5h10"/></svg>Download for Mac</a>
+          <p>Tab Switcher isn't checked by Apple yet, so macOS blocks it twice. That's expected, and you only do this once:</p>
+          <ul class="substeps">
+            <li>Open the downloaded file. When macOS says it can't be opened, click Done. Then open System Settings › Privacy &amp; Security, scroll to the bottom and click <strong>Open Anyway</strong>.</li>
+            <li>Open the file again and drag Tab Switcher onto the Applications folder.</li>
+            <li>Open Tab Switcher from Applications. macOS blocks it again, so click <strong>Open Anyway</strong> in Privacy &amp; Security once more, then open it again.</li>
+          </ul>
+        </li>
+        <li>
+          <h3>Turn it on in Safari</h3>
+          <p>If Safari was open, quit it with ⌘Q and open it again. Then go to Safari › Settings:</p>
+          <ul class="substeps">
+            <li>Under Advanced, turn on <strong>Show features for web developers</strong>. In the new Developer tab, turn on <strong>Allow unsigned extensions</strong>.</li>
+            <li>Under Extensions, tick <strong>Tab Switcher</strong>.</li>
+            <li>Click <strong>Edit Websites…</strong> and set Other Websites to <strong>Allow</strong>, so the switcher can appear on every page.</li>
+          </ul>
+        </li>
+        <li>
+          <h3>Press ⌃ Tab in Safari</h3>
+          <p>You can close the Tab Switcher window. The app keeps running without a Dock or menu bar icon, and opens at login, so the shortcuts keep working.</p>
+        </li>
+      </ol>
+      <div class="note">
+        <p><strong>Safari turns off Allow unsigned extensions every time it quits.</strong> If ⌃ Tab stops working after you restart Safari or your Mac, turn it on again in Safari › Settings › Developer.</p>
+        <p>After installing an update, quit Safari with ⌘Q and open it again.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Made by <a href="https://ayovictor.xyz">Victor Adedapo</a></span>
+    <span><a href="https://github.com/victor-codes/tab-switcher">Source on GitHub</a></span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const TABS = [
+    { title: "Weekend in Lisbon", host: "atlas.travel", h: 205 },
+    { title: "Sourdough, day three", host: "crumb.kitchen", h: 32 },
+    { title: "Pull request 482", host: "forge.dev", h: 265 },
+    { title: "Quarterly budget", host: "ledger.app", h: 150 },
+    { title: "Typefaces of the 1920s", host: "specimen.press", h: 345 },
+  ];
+  // The native panel's layout (TabSwitcher/SwitcherView.swift: columnsFor, cardWidthFor).
+  const columnsFor = (n, vw) => {
+    const fit = Math.max(1, Math.floor((vw - 60 + 4) / (158 + 4)));
+    const maxCols = Math.min(n, 5, fit);
+    return Math.ceil(n / Math.ceil(n / maxCols));
+  };
+  const cardWidthFor = (cols, vw) => Math.max(108, Math.min(200, Math.floor((vw - 60 - (cols - 1) * 4) / cols)));
+  const $ = (id) => document.getElementById(id);
+  const tabsEl = $("tabs"), viewEl = $("view"), swEl = $("switcher"), cardsEl = $("cards");
+  const kCtrl = $("k-ctrl"), kShift = $("k-shift"), kTab = $("k-tab");
+
+  let order = TABS.map((_, i) => i); // most recent first; order[0] is the tab on screen
+  let open = false, sel = 0, shiftLatched = false, idle = 0;
+
+  const art = (t) => `<div class="art-in" style="--h:${t.h}">
+    <div class="art-nav"><b></b><i></i><i></i><i></i></div>
+    <div class="art-title">${t.title}</div>
+    <div class="art-body"><div class="art-pic"></div><div class="art-lines">${"<i></i>".repeat(7)}</div></div></div>`;
+  const fav = (t) => `<span class="fav" style="--h:${t.h}" aria-hidden="true">${t.title[0]}</span>`;
+
+  function renderWindow() {
+    const active = order[0];
+    tabsEl.innerHTML = TABS.map((t, i) =>
+      `<button class="tab" role="tab" type="button" data-i="${i}" aria-selected="${i === active}" title="${t.title}">${fav(t)}<span>${t.title}</span></button>`).join("");
+    viewEl.innerHTML = art(TABS[active]);
+    $("host").textContent = TABS[active].host;
+  }
+  function fitSwitcher() {
+    // The view stands for a Safari window this many points wide (narrower on a phone).
+    const r = swEl.getBoundingClientRect();
+    const vw = r.width < 600 ? 700 : 1280, s = r.width / vw;
+    const cols = columnsFor(TABS.length, vw), cw = cardWidthFor(cols, vw);
+    const vp = $("sw-vp");
+    vp.style.width = vw + "px";
+    vp.style.height = r.height / s + "px";
+    vp.style.transform = `scale(${s})`;
+    cardsEl.style.setProperty("--cw", cw + "px");
+    cardsEl.style.width = cols * cw + (cols - 1) * 4 + "px";
+  }
+  addEventListener("resize", () => { if (open) fitSwitcher(); });
+  function renderSwitcher() {
+    swEl.classList.toggle("open", open);
+    if (!open) return;
+    fitSwitcher();
+    cardsEl.innerHTML = order.map((id, n) => {
+      const t = TABS[id];
+      return `<div class="card${n === sel ? " sel" : ""}" data-n="${n}"><div class="art">${art(t)}</div>
+        <div class="card-row">${fav(t)}<span class="card-title">${t.title}</span></div></div>`;
+    }).join("");
+  }
+  function press(dir) {
+    const n = order.length;
+    if (!open) { open = true; sel = dir > 0 ? 1 : n - 1; }
+    else sel = (sel + dir + n) % n;
+    kCtrl.classList.add("down");
+    renderSwitcher();
+  }
+  function commit(n) {
+    const id = order[n];
+    order.splice(n, 1);
+    order.unshift(id);
+  }
+  function release(cancel) {
+    clearTimeout(idle);
+    kCtrl.classList.remove("down");
+    if (!open) return;
+    open = false;
+    if (!cancel) commit(sel);
+    renderWindow();
+    renderSwitcher();
+  }
+  const flash = (el) => { el.classList.add("down"); setTimeout(() => el.classList.remove("down"), 110); };
+
+  // On-screen keys: Tab presses, Control (or a short pause) lets go.
+  kTab.addEventListener("click", () => {
+    press(shiftLatched ? -1 : 1);
+    clearTimeout(idle);
+    idle = setTimeout(() => release(false), 1300);
+  });
+  kCtrl.addEventListener("click", () => release(false));
+  kShift.addEventListener("click", () => {
+    shiftLatched = !shiftLatched;
+    kShift.classList.toggle("down", shiftLatched);
+    kShift.setAttribute("aria-pressed", String(shiftLatched));
+  });
+
+  // Keyboard: Option stands in for Control, which the browser keeps.
+  addEventListener("keydown", (e) => {
+    if (e.key === "Tab" && e.altKey && !e.metaKey && !e.ctrlKey) {
+      e.preventDefault();
+      if (mode !== "try") setMode("try", false);
+      clearTimeout(idle);
+      flash(kTab);
+      press(e.shiftKey ? -1 : 1);
+    } else if (e.key === "Escape" && open) {
+      release(true);
+    }
+  });
+  addEventListener("keyup", (e) => { if (e.key === "Alt") release(false); });
+  addEventListener("blur", () => release(true));
+
+  cardsEl.addEventListener("click", (e) => {
+    const c = e.target.closest(".card");
+    if (c) { sel = Number(c.dataset.n); release(false); }
+  });
+  tabsEl.addEventListener("click", (e) => {
+    const b = e.target.closest(".tab");
+    if (!b || open) return;
+    const n = order.indexOf(Number(b.dataset.i));
+    if (n > 0) { commit(n); renderWindow(); }
+  });
+
+  document.querySelectorAll(".copy").forEach((b) => b.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText($(b.dataset.copy).textContent);
+      b.textContent = "Copied";
+    } catch { b.textContent = "Select and copy"; }
+    setTimeout(() => { b.textContent = "Copy"; }, 1600);
+  }));
+
+  renderWindow();
+
+  // Watch / Try it. The video plays only while it is on screen, and never by itself
+  // for visitors who prefer less motion (they get the controls instead).
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const video = $("video"), film = $("film"), win = $("window"), stage = $("stage");
+  const mWatch = $("m-watch"), mTry = $("m-try"), keysEl = $("keys"), caption = $("caption");
+  let mode = "watch", inView = false, demoed = false;
+  if (reduced) video.controls = true;
+
+  const syncVideo = () => {
+    if (mode === "watch" && inView && !reduced) video.play().catch(() => { video.controls = true; });
+    else video.pause();
+  };
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; syncVideo(); }, { threshold: 0.25 }).observe(stage);
+
+  function setMode(m, demo = true) {
+    mode = m;
+    const trying = m === "try";
+    film.hidden = trying; win.hidden = !trying;
+    keysEl.hidden = !trying; caption.hidden = trying;
+    stage.classList.toggle("trying", trying);
+    mWatch.setAttribute("aria-selected", String(!trying));
+    mTry.setAttribute("aria-selected", String(trying));
+    if (!trying) release(true);
+    syncVideo();
+    if (trying && demo && !demoed && !reduced) runDemo();
+  }
+  mWatch.addEventListener("click", () => setMode("watch"));
+  mTry.addEventListener("click", () => setMode("try"));
+
+  // One demonstration the first time the visitor opens Try it, unless they start first.
+  function runDemo() {
+    demoed = true;
+    let touched = false;
+    const stop = () => { touched = true; };
+    addEventListener("keydown", stop, { once: true });
+    setTimeout(() => addEventListener("pointerdown", stop, { once: true }), 0);
+    const step = (ms, fn) => setTimeout(() => { if (!touched && mode === "try") fn(); }, ms);
+    step(600, () => { flash(kTab); press(1); });
+    step(1200, () => { flash(kTab); press(1); });
+    step(1800, () => { flash(kTab); press(1); });
+    step(2700, () => release(false));
+  }
+})();
+</script>
+</body>
+</html>
