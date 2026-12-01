@@ -367,9 +367,9 @@ private struct ShortcutField: View {
         } label: {
             Text(isRecording ? "Press keys" : ShortcutRules.display(shortcut))
                 .foregroundStyle(isRecording ? .secondary : .primary)
-                .frame(minWidth: 72)
+                .frame(minWidth: 40)
                 .padding(.vertical, 2)
-                .padding(.horizontal, 6)
+                .padding(.horizontal, 8)
                 .background(
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
                         .fill(Color(nsColor: .controlBackgroundColor))
