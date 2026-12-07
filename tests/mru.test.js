@@ -38,12 +38,14 @@ test("functions do not mutate their input", () => {
   assert.equal(JSON.stringify(s), snapshot);
 });
 
-test("created appends a background tab and never demotes a known one", () => {
+test("created puts a background tab right after the current one and never moves a known one", () => {
   let s = build({ [W]: [1, 2] });
   s = mru.created(s, W, 3);
-  assert.deepEqual(mru.list(s, W), [1, 2, 3]);
+  assert.deepEqual(mru.list(s, W), [1, 3, 2]);
+  s = mru.created(s, W, 5);
+  assert.deepEqual(mru.list(s, W), [1, 5, 3, 2]);
   s = mru.created(s, W, 1);
-  assert.deepEqual(mru.list(s, W), [1, 2, 3]);
+  assert.deepEqual(mru.list(s, W), [1, 5, 3, 2]);
   s = mru.created(s, W2, 4);
   assert.deepEqual(mru.list(s, W2), [4]);
 });

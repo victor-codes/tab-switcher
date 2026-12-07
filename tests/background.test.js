@@ -409,7 +409,7 @@ test("tab events: created active counts as activation, windowId -1 ignored, repl
   assert.deepEqual(b.mru(), [10, 1, 2, 3]);
   b.tabs.onCreated.fire({ id: 11, windowId: 1, index: 4, active: false });
   await settle();
-  assert.deepEqual(b.mru(), [10, 1, 2, 3, 11]);
+  assert.deepEqual(b.mru(), [10, 11, 1, 2, 3]);
 });
 
 test("multi-window: MRU per window, flip acts on the focused window only", async () => {

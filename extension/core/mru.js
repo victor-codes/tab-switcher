@@ -62,12 +62,16 @@ export function activated(state, windowId, tabId) {
   return withWindows(s, windows);
 }
 
-/** A background tab was created: append it (no-op if the id is already known anywhere). */
+/**
+ * A background tab was created (e.g. a link opened in a new tab): put it right after the
+ * current tab, so it is the next one in the switcher. No-op if the id is already known.
+ */
 export function created(state, windowId, tabId) {
   const s = normalize(state);
   if (!isId(windowId) || !isId(tabId) || windowOf(s, tabId) !== null) return s;
   const windows = { ...s.windows };
-  windows[key(windowId)] = [...(windows[key(windowId)] || []), tabId];
+  const own = windows[key(windowId)] || [];
+  windows[key(windowId)] = [...own.slice(0, 1), tabId, ...own.slice(1)];
   return withWindows(s, windows);
 }
 
